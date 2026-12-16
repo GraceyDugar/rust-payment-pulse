@@ -5,57 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }}</title>
 <style>
-  :root { --bg:#0b0b10; --card:#15151e; --line:#262633; --text:#f2f2f7; --mute:#8a8aa0; --green:#2ee59d; --amber:#ffb84d; }
+  :root { --bg:#07070c; --panel:rgba(255,255,255,.04); --line:rgba(255,255,255,.09); --text:#f4f4fa; --mute:#8c8ca6; --green:#2ee59d; --blue:#6c8cff; --red:#ff5d73; --amber:#ffb84d; }
   * { box-sizing:border-box; }
-  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1b1b2e, var(--bg)); color:var(--text);
-         font-family:system-ui,Segoe UI,Roboto,sans-serif; min-height:100vh; }
-  .wrap { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
-  header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; gap:16px; }
-  h1 { margin:0; font-size:28px; letter-spacing:-0.5px; }
-  .sub { color:var(--mute); font-size:14px; margin-top:6px; }
-  .total { text-align:right; }
-  .total b { display:block; font-size:34px; color:var(--green); font-variant-numeric:tabular-nums; }
-  .total span { color:var(--mute); font-size:13px; }
-  button { background:#1f1f2c; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 14px; cursor:pointer; }
-  .card { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line);
-          border-radius:16px; padding:18px 20px; margin-bottom:12px; }
-  .card.fresh { animation:pop .6s cubic-bezier(.2,1.4,.4,1); border-color:var(--green); box-shadow:0 0 30px rgba(46,229,157,.25); }
-  @keyframes pop { from { transform:translateY(-24px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
-  .amt { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .meta { color:var(--mute); font-size:13px; margin-top:4px; }
-  .badge { font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(46,229,157,.12); color:var(--green); }
-  .badge.other { background:rgba(255,184,77,.12); color:var(--amber); }
-  .empty { color:var(--mute); text-align:center; padding:60px 0; border:1px dashed var(--line); border-radius:16px; }
-  footer { margin-top:30px; color:var(--mute); font-size:12px; text-align:center; }
-  canvas { position:fixed; inset:0; pointer-events:none; }
+  body { margin:0; color:var(--text); font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif; min-height:100vh;
+         background:radial-gradient(900px 500px at 15% -10%, rgba(108,140,255,.22), transparent), radial-gradient(800px 500px at 90% 0%, rgba(46,229,157,.14), transparent), var(--bg); }
+  .wrap { max-width:1040px; margin:0 auto; padding:34px 22px 70px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
+  h1 { margin:0; font-size:26px; letter-spacing:-.5px; }
+  h1 span { background:linear-gradient(90deg,var(--green),var(--blue)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--mute); font-size:13px; margin-top:6px; }
+  .live { display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.12em; padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:var(--panel); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(46,229,157,.7); animation:pulse 1.6s infinite; }
+  .live.off .dot { background:var(--red); animation:none; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 9px rgba(46,229,157,0); } 100% { box-shadow:0 0 0 0 rgba(46,229,157,0); } }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; backdrop-filter:blur(8px); }
+  .tile label { color:var(--mute); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  .tile b { display:block; margin-top:8px; font-size:30px; font-variant-numeric:tabular-nums; letter-spacing:-.5px; }
+  .tile.green b { color:var(--green); } .tile.red b { color:var(--red); }
+  .grid { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px; }
+  .panel h2 { margin:0 0 14px; font-size:13px; color:var(--mute); letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
+  .card { background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; cursor:pointer; transition:border-color .2s; }
+  .card:hover { border-color:rgba(255,255,255,.25); }
+  .card.fresh { animation:pop .6s cubic-bezier(.2,1.4,.4,1); border-color:var(--green); box-shadow:0 0 34px rgba(46,229,157,.28); }
+  @keyframes pop { from { transform:translateY(-22px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .amt { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .tag { font-size:11px; padding:4px 10px; border-radius:999px; background:rgba(46,229,157,.12); color:var(--green); white-space:nowrap; }
+  .tag.other { background:rgba(255,184,77,.12); color:var(--amber); }
+  .meta { color:var(--mute); font-size:12px; margin-top:4px; }
+  .ver { color:var(--green); font-size:12px; margin-top:8px; }
+  .detail { display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); font-size:12px; color:var(--mute); line-height:1.8; font-family:ui-monospace,Consolas,monospace; }
+  .card.open .detail { display:block; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:150px; }
+  .bar { flex:1; background:linear-gradient(180deg,var(--green),var(--blue)); border-radius:6px 6px 2px 2px; min-height:4px; transition:height .5s; opacity:.9; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  button { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px 14px; cursor:pointer; font-size:13px; }
+  button:hover { border-color:rgba(255,255,255,.3); } button.danger { color:var(--red); }
+  .empty { color:var(--mute); text-align:center; padding:50px 0; border:1px dashed var(--line); border-radius:14px; }
+  .stack { color:var(--mute); font-size:12px; text-align:center; margin-top:26px; line-height:1.9; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#1d0f14; border:1px solid var(--red); color:var(--red); padding:12px 18px; border-radius:12px; font-size:13px; transition:transform .3s; z-index:5; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  canvas { position:fixed; inset:0; pointer-events:none; z-index:4; }
+  @media (max-width:820px) { .tiles { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
 <div class="wrap">
   <header>
     <div>
-      <h1>&#128176; {{ title }}</h1>
-      <div class="sub">Live Dodo Payments test events, received and verified by a Rust server</div>
-      <div style="margin-top:12px"><button id="sound">Enable sound</button></div>
+      <h1>&#128176; <span>{{ title }}</span></h1>
+      <div class="sub">Dodo Payments webhooks, verified and processed by a Rust backend in real time</div>
     </div>
-    <div class="total"><b id="total">0.00</b><span id="count">0 payments</span></div>
+    <div class="live" id="live"><span class="dot"></span><span id="livetext">LIVE</span></div>
   </header>
-  <div id="list"></div>
-  <footer>Built with Laravel Rust &middot; signature verified &middot; duplicates ignored</footer>
+
+  <div class="tiles">
+    <div class="tile green"><label>Total volume</label><b id="total">$0.00</b></div>
+    <div class="tile"><label>Payments</label><b id="count">0</b></div>
+    <div class="tile"><label>Average payment</label><b id="avg">$0.00</b></div>
+    <div class="tile red"><label>Forged requests blocked</label><b id="blocked">0</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Live payments</h2>
+      <div id="list"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Last 12 payments</h2>
+        <div class="bars" id="bars"></div>
+        <div class="actions">
+          <button id="sound">&#128276; Enable sound</button>
+          <button id="forge" class="danger">&#9888; Simulate forged request</button>
+        </div>
+      </div>
+      <div class="stack">Rust &middot; Laravel Rust &middot; SQLite<br>HMAC-SHA256 signature verification &middot; idempotent events</div>
+    </div>
+  </div>
 </div>
 <script>
-var seen = new Set();
-var first = true;
-var soundOn = false;
-var audio = null;
+var seen = new Set(), first = true, soundOn = false, audio = null;
+function $(id) { return document.getElementById(id); }
 
-document.getElementById('sound').onclick = function () {
+$('sound').onclick = function () {
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  soundOn = true;
-  this.textContent = 'Sound on';
+  soundOn = true; this.textContent = '\uD83D\uDD14 Sound on';
 };
-
 function kaching() {
   if (!soundOn || !audio) return;
   [[1200, 0], [1800, 0.12]].forEach(function (n) {
@@ -68,69 +108,86 @@ function kaching() {
   });
 }
 
-var cv = document.getElementById('confetti'), cx = cv.getContext('2d'), bits = [];
+var cv = $('confetti'), cx = cv.getContext('2d'), bits = [];
 function resize() { cv.width = innerWidth; cv.height = innerHeight; }
 resize(); addEventListener('resize', resize);
 function burst() {
-  var colors = ['#2ee59d', '#ffb84d', '#6c8cff', '#ff6bd6', '#ffffff'];
-  for (var i = 0; i < 90; i++) {
-    bits.push({ x: innerWidth / 2, y: 140, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -10 - 2,
-                s: Math.random() * 7 + 3, c: colors[i % colors.length], life: 120 });
-  }
+  var colors = ['#2ee59d', '#6c8cff', '#ffb84d', '#ff6bd6', '#ffffff'];
+  for (var i = 0; i < 110; i++) bits.push({ x: innerWidth / 2, y: 180, vx: (Math.random() - 0.5) * 16, vy: Math.random() * -11 - 2, s: Math.random() * 7 + 3, c: colors[i % colors.length], life: 130 });
 }
-function tick() {
+(function tick() {
   cx.clearRect(0, 0, cv.width, cv.height);
   bits = bits.filter(function (b) { return b.life > 0; });
-  bits.forEach(function (b) {
-    b.x += b.vx; b.y += b.vy; b.vy += 0.35; b.life--;
-    cx.globalAlpha = Math.max(b.life / 120, 0);
-    cx.fillStyle = b.c; cx.fillRect(b.x, b.y, b.s, b.s);
-  });
+  bits.forEach(function (b) { b.x += b.vx; b.y += b.vy; b.vy += 0.35; b.life--; cx.globalAlpha = Math.max(b.life / 130, 0); cx.fillStyle = b.c; cx.fillRect(b.x, b.y, b.s, b.s); });
   requestAnimationFrame(tick);
-}
-tick();
+})();
 
-function money(cents, cur) {
+var cur = 'USD';
+function money(cents) {
   try { return (cents / 100).toLocaleString(undefined, { style: 'currency', currency: cur }); }
   catch (e) { return (cents / 100).toFixed(2) + ' ' + cur; }
 }
+function countTo(el, to, fmt) {
+  var from = Number(el.dataset.v || 0); el.dataset.v = to;
+  var t0 = performance.now();
+  (function step(t) { var p = Math.min((t - t0) / 500, 1); el.textContent = fmt(from + (to - from) * p); if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function when(ev) { var d = new Date(ev.created_at); return isNaN(d) ? 'just now' : d.toLocaleTimeString(); }
+function line(parent, cls, text) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text; parent.appendChild(d); return d; }
 
 function card(ev, fresh) {
   var el = document.createElement('div');
   el.className = 'card' + (fresh ? ' fresh' : '');
+  el.onclick = function () { el.classList.toggle('open'); };
+  var row = document.createElement('div'); row.className = 'row';
   var left = document.createElement('div');
-  var amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = money(ev.amount, ev.currency);
-  var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = ev.webhook_id;
-  left.appendChild(amt); left.appendChild(meta);
-  var badge = document.createElement('span');
-  badge.className = 'badge' + (ev.event_type === 'payment.succeeded' ? '' : ' other');
-  badge.textContent = ev.event_type;
-  el.appendChild(left); el.appendChild(badge);
+  line(left, 'amt', money(ev.amount));
+  line(left, 'meta', when(ev) + ' \u00B7 ' + ev.webhook_id);
+  row.appendChild(left);
+  var tag = document.createElement('span');
+  tag.className = 'tag' + (ev.event_type === 'payment.succeeded' ? '' : ' other');
+  tag.textContent = ev.event_type; row.appendChild(tag);
+  el.appendChild(row);
+  line(el, 'ver', '\u2713 Signature verified (HMAC-SHA256)');
+  var d = line(el, 'detail', '');
+  d.innerHTML = '';
+  ['webhook-id: ' + ev.webhook_id, 'event: ' + ev.event_type, 'amount: ' + ev.amount + ' ' + ev.currency, 'stored in SQLite as row #' + ev.id].forEach(function (t) { line(d, '', t); });
   return el;
 }
 
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+$('forge').onclick = function () {
+  fetch('/webhooks/dodo', { method: 'POST',
+    headers: { 'content-type': 'application/json', 'webhook-id': 'forged_' + Date.now(), 'webhook-timestamp': String(Math.floor(Date.now() / 1000)), 'webhook-signature': 'v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' },
+    body: '{"type":"payment.succeeded","data":{"total_amount":99900,"currency":"USD"}}' })
+  .then(function (r) { toast('Forged $999 payment rejected (HTTP ' + r.status + ')'); poll(); });
+};
+
 async function poll() {
   try {
-    var res = await fetch('/events');
-    var events = await res.json();
-    var list = document.getElementById('list');
+    var res = await Promise.all([fetch('/events'), fetch('/stats')]);
+    var events = await res[0].json(), stats = await res[1].json();
+    $('live').classList.remove('off'); $('livetext').textContent = 'LIVE';
+    if (events.length) cur = events[0].currency;
+    var list = $('list');
     var fresh = events.filter(function (e) { return !seen.has(e.id); });
-    if (events.length === 0) {
-      list.innerHTML = '<div class="empty">Waiting for the first payment&hellip;</div>';
-    } else if (fresh.length > 0) {
+    if (events.length === 0) { list.innerHTML = '<div class="empty">Waiting for the first payment&hellip;</div>'; }
+    else if (fresh.length) {
       if (list.querySelector('.empty')) list.innerHTML = '';
-      fresh.slice().reverse().forEach(function (e) {
-        seen.add(e.id);
-        list.insertBefore(card(e, !first), list.firstChild);
-      });
+      fresh.slice().reverse().forEach(function (e) { seen.add(e.id); list.insertBefore(card(e, !first), list.firstChild); });
       if (!first) { burst(); kaching(); }
     }
     first = false;
     var total = events.reduce(function (s, e) { return s + e.amount; }, 0);
-    var cur = events.length ? events[0].currency : 'USD';
-    document.getElementById('total').textContent = money(total, cur);
-    document.getElementById('count').textContent = events.length + (events.length === 1 ? ' payment' : ' payments');
-  } catch (err) { console.log(err); }
+    countTo($('total'), total, function (v) { return money(v); });
+    countTo($('count'), events.length, function (v) { return String(Math.round(v)); });
+    countTo($('avg'), events.length ? total / events.length : 0, function (v) { return money(v); });
+    countTo($('blocked'), stats.blocked, function (v) { return String(Math.round(v)); });
+    var recent = events.slice(0, 12).reverse(), max = Math.max.apply(null, recent.map(function (e) { return e.amount; }).concat([1]));
+    $('bars').innerHTML = '';
+    recent.forEach(function (e) { var b = document.createElement('div'); b.className = 'bar'; b.style.height = Math.max(e.amount / max * 100, 3) + '%'; b.title = money(e.amount); $('bars').appendChild(b); });
+  } catch (err) { $('live').classList.add('off'); $('livetext').textContent = 'OFFLINE'; }
 }
 poll(); setInterval(poll, 1000);
 </script>

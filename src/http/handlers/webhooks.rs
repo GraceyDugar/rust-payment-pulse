@@ -5,7 +5,10 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 use sha2::Sha256;
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use crate::models::PaymentEvent;
+
+pub static BLOCKED: AtomicU64 = AtomicU64::new(0);
 
 fn signature_is_valid(secret: &str, id: &str, timestamp: &str, body: &[u8], header: &str) -> bool {
     let key_part = secret.strip_prefix("whsec_").unwrap_or(secret);
@@ -38,6 +41,7 @@ pub async fn dodo(request: Request) -> laravel::Result<Json<Value>> {
         .unwrap_or(0);
     let fresh = timestamp.parse::<i64>().map(|t| (now - t).abs() <= 300).unwrap_or(false);
     let valid = !secret.is_empty() && fresh && signature_is_valid(&secret, id, timestamp, body, signature);
+    if !valid { BLOCKED.fetch_add(1, Ordering::Relaxed); }
     valid.then_some(()).or_abort(401)?;
 
     let payload: Value = serde_json::from_slice(body).ok().or_abort(400)?;
@@ -59,3 +63,4 @@ pub async fn dodo(request: Request) -> laravel::Result<Json<Value>> {
     let stored = PaymentEvent::query().get().await?.len();
     Ok(Json(json!({ "received": true, "stored_events": stored })))
 }
+
