@@ -359,10 +359,10 @@ dependencies = [
  "bytes",
  "form_urlencoded",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "percent-encoding",
- "sha2",
+ "sha2 0.11.3",
  "time",
  "tracing",
 ]
@@ -646,6 +646,12 @@ dependencies = [
 
 [[package]]
 name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
+name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -666,7 +672,7 @@ version = "0.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0cd0bd35a28836d528d2b58ad499bc3c5641d59379421b1be9eeb0c2f2b912a"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "blowfish",
  "getrandom 0.4.4",
  "subtle",
@@ -1125,6 +1131,7 @@ checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
  "block-buffer 0.10.4",
  "crypto-common 0.1.7",
+ "subtle",
 ]
 
 [[package]]
@@ -1163,10 +1170,13 @@ dependencies = [
 name = "dodo-webhook-inbox"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "hmac 0.12.1",
  "laravel-rust",
  "mimalloc",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror",
  "tokio",
  "tracing",
@@ -1494,6 +1504,15 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hmac"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
+dependencies = [
+ "digest 0.10.7",
+]
+
+[[package]]
+name = "hmac"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
@@ -1605,7 +1624,7 @@ version = "0.1.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "bytes",
  "futures-channel",
  "futures-util",
@@ -2074,7 +2093,7 @@ dependencies = [
  "aws-sdk-sqs",
  "aws-smithy-http-client",
  "axum",
- "base64",
+ "base64 0.23.1",
  "bcrypt",
  "bytes",
  "clap",
@@ -2085,7 +2104,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "http-body-util",
@@ -2124,7 +2143,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "sha1 0.11.0",
- "sha2",
+ "sha2 0.11.3",
  "shlex",
  "signal-hook",
  "subtle",
@@ -2156,7 +2175,7 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "thiserror",
  "tokio",
  "tracing",
@@ -2168,7 +2187,7 @@ version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07764ed72717bdc7e79ab888d2266b3bd7346aa02fba762fc8899862c8f41f33"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "bytes",
  "futures-util",
  "http",
@@ -2224,7 +2243,7 @@ dependencies = [
  "async-stream",
  "axum-core",
  "backtrace",
- "base64",
+ "base64 0.23.1",
  "bcrypt",
  "bigdecimal",
  "bytes",
@@ -2235,7 +2254,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "idna",
@@ -2249,7 +2268,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "thiserror",
  "tokio",
  "tracing",
@@ -2268,7 +2287,7 @@ checksum = "e3a82b21057aecc5480e1f037c6fb12bc5d97ddbc4408e4e7fc01de76934fd80"
 dependencies = [
  "anyhow",
  "async-stream",
- "base64",
+ "base64 0.23.1",
  "bigdecimal",
  "fake",
  "futures-util",
@@ -2316,7 +2335,7 @@ dependencies = [
  "anyhow",
  "futures-util",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "inertia-laravel-rust",
  "inventory",
  "laravel-rust-core",
@@ -2360,7 +2379,7 @@ dependencies = [
  "async-stream",
  "axum",
  "backtrace",
- "base64",
+ "base64 0.23.1",
  "bytes",
  "cap-std",
  "cookie",
@@ -2369,7 +2388,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "http-body-util",
@@ -2400,7 +2419,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "sha1 0.11.0",
- "sha2",
+ "sha2 0.11.3",
  "subtle",
  "sync_wrapper",
  "tempfile",
@@ -2472,10 +2491,10 @@ dependencies = [
  "aws-config",
  "aws-smithy-http-client",
  "axum",
- "base64",
+ "base64 0.23.1",
  "bytes",
  "futures-util",
- "hmac",
+ "hmac 0.13.0",
  "inventory",
  "laravel-rust-core",
  "laravel-rust-http",
@@ -2575,7 +2594,7 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "shlex",
  "tokio",
  "tracing",
@@ -2600,7 +2619,7 @@ dependencies = [
  "laravel-rust-queue",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "ulid",
  "uuid",
@@ -3220,7 +3239,7 @@ version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "bytes",
  "futures-core",
  "futures-util",
@@ -3550,6 +3569,17 @@ name = "sha1_smol"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
+
+[[package]]
+name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
+]
 
 [[package]]
 name = "sha2"

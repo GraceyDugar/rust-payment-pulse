@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --bg:#0b0b10; --card:#15151e; --line:#262633; --text:#f2f2f7; --mute:#8a8aa0; --green:#2ee59d; --amber:#ffb84d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1b1b2e, var(--bg)); color:var(--text);
+         font-family:system-ui,Segoe UI,Roboto,sans-serif; min-height:100vh; }
+  .wrap { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; gap:16px; }
+  h1 { margin:0; font-size:28px; letter-spacing:-0.5px; }
+  .sub { color:var(--mute); font-size:14px; margin-top:6px; }
+  .total { text-align:right; }
+  .total b { display:block; font-size:34px; color:var(--green); font-variant-numeric:tabular-nums; }
+  .total span { color:var(--mute); font-size:13px; }
+  button { background:#1f1f2c; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 14px; cursor:pointer; }
+  .card { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line);
+          border-radius:16px; padding:18px 20px; margin-bottom:12px; }
+  .card.fresh { animation:pop .6s cubic-bezier(.2,1.4,.4,1); border-color:var(--green); box-shadow:0 0 30px rgba(46,229,157,.25); }
+  @keyframes pop { from { transform:translateY(-24px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
+  .amt { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .meta { color:var(--mute); font-size:13px; margin-top:4px; }
+  .badge { font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(46,229,157,.12); color:var(--green); }
+  .badge.other { background:rgba(255,184,77,.12); color:var(--amber); }
+  .empty { color:var(--mute); text-align:center; padding:60px 0; border:1px dashed var(--line); border-radius:16px; }
+  footer { margin-top:30px; color:var(--mute); font-size:12px; text-align:center; }
+  canvas { position:fixed; inset:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>&#128176; {{ title }}</h1>
+      <div class="sub">Live Dodo Payments test events, received and verified by a Rust server</div>
+      <div style="margin-top:12px"><button id="sound">Enable sound</button></div>
+    </div>
+    <div class="total"><b id="total">0.00</b><span id="count">0 payments</span></div>
+  </header>
+  <div id="list"></div>
+  <footer>Built with Laravel Rust &middot; signature verified &middot; duplicates ignored</footer>
+</div>
+<script>
+var seen = new Set();
+var first = true;
+var soundOn = false;
+var audio = null;
+
+document.getElementById('sound').onclick = function () {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  soundOn = true;
+  this.textContent = 'Sound on';
+};
+
+function kaching() {
+  if (!soundOn || !audio) return;
+  [[1200, 0], [1800, 0.12]].forEach(function (n) {
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'triangle'; o.frequency.value = n[0];
+    g.gain.setValueAtTime(0.25, audio.currentTime + n[1]);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + n[1] + 0.5);
+    o.connect(g); g.connect(audio.destination);
+    o.start(audio.currentTime + n[1]); o.stop(audio.currentTime + n[1] + 0.5);
+  });
+}
+
+var cv = document.getElementById('confetti'), cx = cv.getContext('2d'), bits = [];
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+function burst() {
+  var colors = ['#2ee59d', '#ffb84d', '#6c8cff', '#ff6bd6', '#ffffff'];
+  for (var i = 0; i < 90; i++) {
+    bits.push({ x: innerWidth / 2, y: 140, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -10 - 2,
+                s: Math.random() * 7 + 3, c: colors[i % colors.length], life: 120 });
+  }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(function (b) { return b.life > 0; });
+  bits.forEach(function (b) {
+    b.x += b.vx; b.y += b.vy; b.vy += 0.35; b.life--;
+    cx.globalAlpha = Math.max(b.life / 120, 0);
+    cx.fillStyle = b.c; cx.fillRect(b.x, b.y, b.s, b.s);
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+
+function money(cents, cur) {
+  try { return (cents / 100).toLocaleString(undefined, { style: 'currency', currency: cur }); }
+  catch (e) { return (cents / 100).toFixed(2) + ' ' + cur; }
+}
+
+function card(ev, fresh) {
+  var el = document.createElement('div');
+  el.className = 'card' + (fresh ? ' fresh' : '');
+  var left = document.createElement('div');
+  var amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = money(ev.amount, ev.currency);
+  var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = ev.webhook_id;
+  left.appendChild(amt); left.appendChild(meta);
+  var badge = document.createElement('span');
+  badge.className = 'badge' + (ev.event_type === 'payment.succeeded' ? '' : ' other');
+  badge.textContent = ev.event_type;
+  el.appendChild(left); el.appendChild(badge);
+  return el;
+}
+
+async function poll() {
+  try {
+    var res = await fetch('/events');
+    var events = await res.json();
+    var list = document.getElementById('list');
+    var fresh = events.filter(function (e) { return !seen.has(e.id); });
+    if (events.length === 0) {
+      list.innerHTML = '<div class="empty">Waiting for the first payment&hellip;</div>';
+    } else if (fresh.length > 0) {
+      if (list.querySelector('.empty')) list.innerHTML = '';
+      fresh.slice().reverse().forEach(function (e) {
+        seen.add(e.id);
+        list.insertBefore(card(e, !first), list.firstChild);
+      });
+      if (!first) { burst(); kaching(); }
+    }
+    first = false;
+    var total = events.reduce(function (s, e) { return s + e.amount; }, 0);
+    var cur = events.length ? events[0].currency : 'USD';
+    document.getElementById('total').textContent = money(total, cur);
+    document.getElementById('count').textContent = events.length + (events.length === 1 ? ' payment' : ' payments');
+  } catch (err) { console.log(err); }
+}
+poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>
