@@ -1,34 +1,33 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Rust Payment Pulse
 
-## About Laravel
+A live payment dashboard that receives Dodo Payments webhooks on a Rust backend, verifies them, and shows each payment in real time.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+Built with Laravel Rust (beta) and SQLite.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## What it does
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Receives signed webhooks from Dodo Payments (test mode) at `POST /webhooks/dodo`
+- Verifies every request with HMAC-SHA256 (Standard Webhooks) and rejects stale timestamps
+- Rejects forged or tampered requests and counts them
+- Ignores duplicate deliveries using the `webhook-id` header (idempotency)
+- Stores events in SQLite and shows them on a live dashboard at `/wall`
 
-## Learning Laravel
+## Run it locally
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+1. Install Rust, Node.js, Git and the Laravel CLI
+2. `laravel migrate`
+3. Set your Dodo test-mode webhook secret, then start the app:
 
-## Code of Conduct
+```powershell
+$env:DODO_WEBHOOK_SECRET = "whsec_..."
+laravel dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. Expose it with a tunnel (for example `cloudflared tunnel --url http://127.0.0.1:8000`) and add `https://<tunnel>/webhooks/dodo` as a webhook endpoint in the Dodo dashboard (test mode)
+5. Open http://127.0.0.1:8000/wall
 
-## Security Vulnerabilities
+## How a request flows
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+Dodo sends a signed POST, the route hands it to the webhook handler, the handler checks the signature and timestamp, a duplicate check runs on the webhook ID, the event is saved to SQLite, and the dashboard polls `/events` to display it.
 
-## License
-
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Test mode only. Never commit your webhook secret.
