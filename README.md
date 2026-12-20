@@ -34,6 +34,5 @@ Test mode only. Never commit your webhook secret.
 
 ## Screenshots
 
-![Live wall](docs/wall.png)
 
 ![How it works](docs/architecture.png)
