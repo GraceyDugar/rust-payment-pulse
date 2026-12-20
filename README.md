@@ -31,3 +31,9 @@ laravel dev
 Dodo sends a signed POST, the route hands it to the webhook handler, the handler checks the signature and timestamp, a duplicate check runs on the webhook ID, the event is saved to SQLite, and the dashboard polls `/events` to display it.
 
 Test mode only. Never commit your webhook secret.
+
+## Screenshots
+
+![Live wall](docs/wall.png)
+
+![How it works](docs/architecture.png)
