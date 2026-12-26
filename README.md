@@ -8,7 +8,7 @@ Built with Laravel Rust (beta) and SQLite.
 
 - Receives signed webhooks from Dodo Payments (test mode) at `POST /webhooks/dodo`
 - Verifies every request with HMAC-SHA256 (Standard Webhooks) and rejects stale timestamps
-- Rejects forged or tampered requests and counts them
+- Rejects forged or tampered requests and counts them, never allows them
 - Ignores duplicate deliveries using the `webhook-id` header (idempotency)
 - Stores events in SQLite and shows them on a live dashboard at `/wall`
 
